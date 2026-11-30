@@ -998,8 +998,9 @@ def build_parser():
         help="POST /api/workspaces/start -> 201 {workspace, session, run}. "
         "Repository scope is derived from the card's project (every linked "
         "repo: one worktree each on a shared branch). "
-        "--branch is decoded but NOT forwarded by the server (known "
-        "limitation — accepted here only for forward-compat).",
+        "--branch names the new worktree's branch verbatim and --base-branch "
+        "is the LOCAL branch it is cut from (also its target); both apply only "
+        "to a new worktree. A Quick card is never dispatchable here (409).",
     )
     p.add_argument("--card-id", required=True)
     p.add_argument("--prompt-file", required=True)
@@ -1009,7 +1010,11 @@ def build_parser():
         help="deliberate operator-only pin of ONE repository — never pass "
         "this on a routine dispatch: on a multi-repo project it narrows the "
         "workspace to that single repo")
-    p.add_argument("--branch", help="decoded but NOT forwarded by the server today")
+    p.add_argument("--branch", help="the new worktree's branch name (default: server-named vc/<slug>)")
+    p.add_argument(
+        "--base-branch",
+        help="a LOCAL branch to cut the worktree from; becomes the workspace's "
+        "target (default: today's start point). A remote-only or missing name is a 400")
     p.add_argument("--name")
     p.add_argument("--variant")
     p.add_argument("--model-id")
@@ -1640,6 +1645,8 @@ def main(argv=None):
             body["repo_id"] = args.repo_id
         if args.branch is not None:
             body["branch"] = args.branch
+        if args.base_branch is not None:
+            body["base_branch"] = args.base_branch
         if args.name is not None:
             body["name"] = args.name
         if args.variant is not None:

@@ -159,7 +159,7 @@ one. Keep one agent per card.
 ```
 python3 ${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py start --card-id <id> \
   --prompt-file <filled-pipeline-prompt.md> --executor CLAUDE_CODE \
-  [--branch <b>] [--name <n>] [--variant <v>] [--model-id <m>]
+  [--branch <b>] [--base-branch <local-branch>] [--name <n>] [--variant <v>] [--model-id <m>]
 ```
 
 - Repository scope comes from the card's project at spawn time, so omit
@@ -173,8 +173,14 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py start --card-id <id> \
   file first.
 - Executor resolution order: the card's executor-pin line (see `CLAUDE.md`),
   then `config`'s `executor_profile`, then `CLAUDE_CODE`.
-- `--branch` is decoded but not forwarded by the server today (accepted for
-  forward compatibility only); don't promise it takes effect.
+- `--branch` names the new worktree's branch verbatim; `--base-branch` is the
+  LOCAL branch it is cut from, and becomes the workspace's target. Both apply
+  only to a new worktree (with a reuse target they are a 400), and a missing or
+  remote-only base is a 400. Omit both on a routine dispatch.
+- A Quick card (`extension_metadata.quick`, made by the app's Workspaces ▸ New
+  workspace ▸ Quick run) is the operator's own session: it is never in the
+  dispatchable set (409 here), never nudged or messaged (409 `card_quick`),
+  and holds no WIP lane until the operator promotes it.
 - Returns 201 `{workspace, session, run}`. Keep `workspace.id`, `session.id`
   and `run.id` for follow-up and polling.
 
