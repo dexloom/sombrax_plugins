@@ -17,12 +17,30 @@ case-insensitively. `ModelFamily` in CrewLaunch owns the table.
 | File | Token | Tuned for |
 |---|---|---|
 | `claude-opus.md` | `opus` | `claude-opus-5-5` |
-| `claude-fable.md` | `fable` | `claude-fable-5-1` |
+| `claude-fable.md` | `fable` | `claude-fable-5-2` |
 | `claude-sonnet.md` | `sonnet` | `claude-sonnet-5-5` |
-| `gpt-sol.md` | `sol` | `gpt-6.1-sol` |
+| `gpt-sol.md` | `sol` | `gpt-6.2-sol` |
 | `gpt-terra.md` | `terra` | `gpt-5.6-terra` |
 
 Any other model gets the base prompt and no overlay.
+
+## Lineup check
+
+Checked 2026-11-30 against each vendor's own model and prompting pages. Each
+overlay's `sources` lists the prompting guide it was retuned against.
+
+| Model (card name) | Model id | Offered | Result | Pages checked | Checked | Action |
+|---|---|---|---|---|---|---|
+| Claude Fable 5.2 | `claude-fable-5-2` | Yes: "Active (latest)", released 2026-11-09 | Offered and documented | [overview](https://platform.claude.com/docs/en/models/fable-5-2/overview), [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2), [migration guide](https://platform.claude.com/docs/en/models/fable-5-2/migration-guide) | 2026-11-30 | `claude-fable.md` retuned to `claude-fable-5-2`. The 5.1 and 5 guides stay in `sources` on purpose, for kept lines the 5.2 guide does not change. The guide's code-ownership sentence is left out on purpose: the guide says it adds unrequested changes, and pipeline stages want scoped change. |
+| Claude Opus 5.5 | `claude-opus-5-5` | Yes: Claude API, all customers | Offered and documented | [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5), [migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide) | 2026-11-30 | Re-reviewed. The guide's advice matches the overlay, so `reviewed` is bumped and the body is unchanged. |
+| GPT Astra 6.1 | none | No: [`gpt-6.1-astra`](https://developers.openai.com/api/docs/models/gpt-6.1-astra) returns HTTP 404 | Not found | [model index](https://developers.openai.com/api/docs/models) (lists `gpt-6-astra` and `gpt-6.2-astra` only), [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) | 2026-11-30 | Not offered, so no overlay and no app change. The current Astra is `gpt-6.2-astra`. |
+| GPT Sol 6.2 | `gpt-6.2-sol` | Yes: a flagship on the model index | Offered; no Sol-only guide | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [Using GPT-6.2](https://developers.openai.com/api/docs/guides/latest-model) | 2026-11-30 | `gpt-sol.md` retuned to `gpt-6.2-sol` against the shared "Using GPT-6.2" guide, which on 2026-11-30 covered GPT-6.2 Astra and Sol (the page is unversioned and moves with each release). Lines that came only from the GPT-6 Astra-behavior prompts were removed, because the 6.2 guide does not repeat them. |
+
+Follow-ups, out of scope for this check:
+
+- Add a `gpt-astra` family for `gpt-6.2-astra`: one `ModelFamily` row, one file, one test row, plus the Adjust picker entries.
+- `gpt-terra.md` is tuned for `gpt-5.6-terra`, but `gpt-6.1-terra` exists. Its guide is <https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra>.
+- No vendor guide contradicted a shared `## Task text` bullet, so the five shared bullets are unchanged.
 
 ## File contract (the Swift parser depends on it)
 
@@ -56,4 +74,4 @@ Any other model gets the base prompt and no overlay.
 When a vendor ships a new version in a family, retune that family's file against
 the new official guide and bump `tuned-for` and `reviewed`. Base prompts and the
 Swift code stay as they are. A new family means one row in `ModelFamily`, one
-file here, and one test row.
+file here, and one test row. Record each check as a dated row in Lineup check.
