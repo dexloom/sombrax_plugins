@@ -1,7 +1,7 @@
 ---
 family: claude-sonnet
 tuned-for: claude-sonnet-5-5
-reviewed: 2026-09-29
+reviewed: 2026-12-19
 sources:
   - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5
   - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5

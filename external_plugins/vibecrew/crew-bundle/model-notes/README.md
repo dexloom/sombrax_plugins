@@ -19,7 +19,7 @@ case-insensitively. `ModelFamily` in CrewLaunch owns the table.
 | `claude-opus.md` | `opus` | `claude-opus-5-5` |
 | `claude-fable.md` | `fable` | `claude-fable-5-2` |
 | `claude-sonnet.md` | `sonnet` | `claude-sonnet-5-5` |
-| `gpt-astra.md` | `astra` | `gpt-6.2-astra` |
+| `gpt-astra.md` | `astra` | `gpt-6.3-astra` |
 | `gpt-sol.md` | `sol` | `gpt-6.2-sol` |
 | `gpt-terra.md` | `terra` | `gpt-5.6-terra` |
 
@@ -27,8 +27,21 @@ Any other model gets the base prompt and no overlay.
 
 ## Lineup check
 
-Checked 2026-11-30 against each vendor's own model and prompting pages. Each
-overlay's `sources` lists the prompting guide it was retuned against.
+Each check is recorded under its date, newest first, against each vendor's own
+model and prompting pages. Each overlay's `sources` lists the prompting guide it
+was retuned against.
+
+### 2026-12-19
+
+| Model (card name) | Model id | Offered | Result | Pages checked | Checked | Action |
+|---|---|---|---|---|---|---|
+| GPT Astra 6.3 | `gpt-6.3-astra` | Yes: model page live, and the latest-model guide's front matter names `gpt-6.3-astra` | Offered and documented | [GPT-6.3 Astra](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [latest model guide](https://developers.openai.com/api/docs/guides/latest-model), [prompt engineering](https://developers.openai.com/api/docs/guides/prompt-engineering) | 2026-12-19 | `gpt-astra.md` retuned to `gpt-6.3-astra`. On 2026-12-19 the unversioned latest-model page covered GPT-6.3 Astra and named no Sol model; OpenAI offers no versioned guide URL, so all three pages are in `sources`. Broad frontend and coding-style lines were trimmed, as the guide advises. The guide keeps reasoning effort settings, so the effort table is unchanged. The guide ships a Codex migration skill (`$openai-docs migrate this project to gpt-6.3-astra`), so the Codex picker offers `gpt-6.3-astra`. |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | Yes: prompting guide live | Offered and documented | [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5) | 2026-12-19 | Re-reviewed line by line. The guide's advice matches the overlay, so `reviewed` is bumped and the body is unchanged. The Sonnet 5 guide stays in `sources` as a historical source: the 5.5 guide says Sonnet 5 prompts carry over unchanged. |
+| Claude Opus 5.5 | `claude-opus-5-5` | Yes: prompting guide live | Offered and documented | [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5) | 2026-12-19 | Re-reviewed for changes since 2026-11-30. The guide's advice matches the overlay, so `reviewed` is bumped and the body is unchanged. The Opus 5 guide stays in `sources` as a historical source. The Claude Code picker now lists `claude-opus-5-5`. |
+
+The pages checked name no newer Astra, Sonnet or Opus.
+
+### 2026-11-30
 
 | Model (card name) | Model id | Offered | Result | Pages checked | Checked | Action |
 |---|---|---|---|---|---|---|
@@ -37,10 +50,12 @@ overlay's `sources` lists the prompting guide it was retuned against.
 | GPT Astra 6.1 | none | No: [`gpt-6.1-astra`](https://developers.openai.com/api/docs/models/gpt-6.1-astra) returns HTTP 404 | Not found | [model index](https://developers.openai.com/api/docs/models) (lists `gpt-6-astra` and `gpt-6.2-astra` only), [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra), [Using GPT-6.2](https://developers.openai.com/api/docs/guides/latest-model) | 2026-11-30 | 6.1 is not offered, so the line is covered at its current version instead: new family `gpt-astra` (token `astra`) with `gpt-astra.md` tuned for `gpt-6.2-astra` against the "Using GPT-6.2" guide, whose prompts are labeled GPT-6.2 Astra behavior. The whole-token match also gives the older `gpt-6-astra` this overlay, although its own guide (the GPT-6 variant) describes list-heavy formatting. |
 | GPT Sol 6.2 | `gpt-6.2-sol` | Yes: a flagship on the model index | Offered; no Sol-only guide | [GPT-6.2 Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol), [Using GPT-6.2](https://developers.openai.com/api/docs/guides/latest-model) | 2026-11-30 | `gpt-sol.md` retuned to `gpt-6.2-sol` against the shared "Using GPT-6.2" guide, which on 2026-11-30 covered GPT-6.2 Astra and Sol (the page is unversioned and moves with each release). Lines that came only from the GPT-6 Astra-behavior prompts were removed, because the 6.2 guide does not repeat them. |
 
-Follow-ups, out of scope for this check:
+Follow-ups, out of scope for these checks:
 
+- `gpt-sol.md` is tuned for `gpt-6.2-sol` and cites the unversioned latest-model guide, which on 2026-12-19 covered GPT-6.3 Astra and named no Sol model. Re-check the Sol line on OpenAI's current pages and retune or re-source `gpt-sol.md` (found 2026-12-19).
+- GPT-6.3 Astra adds persistent reasoning, which is used with no reasoning effort set. The Astra effort row (low, reviewer high) is unchanged; supporting persistent mode is a separate card (found 2026-12-19).
 - `gpt-terra.md` is tuned for `gpt-5.6-terra`, but `gpt-6.1-terra` exists. Its guide is <https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra>.
-- No vendor guide contradicted a shared `## Task text` bullet, so the five shared bullets are unchanged.
+- No vendor guide contradicted a shared `## Task text` bullet, so the five shared bullets are unchanged (2026-11-30 and 2026-12-19).
 
 ## File contract (the Swift parser depends on it)
 

@@ -1,7 +1,7 @@
 ---
 family: claude-opus
 tuned-for: claude-opus-5-5
-reviewed: 2026-11-30
+reviewed: 2026-12-19
 sources:
   - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5
   - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5
