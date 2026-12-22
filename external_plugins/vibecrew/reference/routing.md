@@ -50,10 +50,10 @@ OpenCode and Pi ids must be provider-qualified — the bundled pipelines carry n
 `kimi-coding/k3` and `minimax/MiniMax-M3` arms and Claude Code's `fable` are
 explicit-ask only (uncalibrated, or measured-weak in MiniMax's case). Effort is
 TOML-only: no dialog and no compose-endpoint field carries it, so `effort: high`
-is a report note, not a binding. The same goes for a Sonnet 5 coder: leave it at
-its default `high` rather than pinning `low`/`medium` for the code stage, because
-Sonnet 5 follows effort strictly and under-thinks at low effort (Anthropic's
-Sonnet 5 prompting guide; no board telemetry yet).
+is a report note, not a binding. The same goes for a Sonnet 5.6 coder: leave it at
+its default `medium` rather than pinning `low` for the code stage, because at
+`low` Sonnet 5.6 checks its work less (Anthropic's effort guide; no board
+telemetry yet).
 
 **The tier → type map (§3, §4) is `trivial → Basic`, `light → Planned`,
 `medium → Async`, `heavy → Async` + code-review.** Every tier delivers by

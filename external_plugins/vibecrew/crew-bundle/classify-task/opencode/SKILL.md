@@ -167,7 +167,7 @@ says about a step wins.
 | **Pi** *(explicit ask only)* | `zai-coding-plan/glm-5.2`, effort `high` | `zai-coding-plan/glm-5.2` | `CODEX` |
 | **Codex** *(uncalibrated)* | `gpt-5.6-terra` (light) · `gpt-5.6-sol` (medium, heavy) | `gpt-5.6-terra` (light, medium) · `gpt-5.6-sol` (heavy) | `CODEX` (same agent) |
 
-Sonnet 5.5 as coder: leave effort at its default `high`, the vendor's level for longer agentic coding. Do not pin `low` or `medium` for the code stage: at those levels Sonnet 5.5 is more likely to stop and check in before the work is done, and at `low` it can skip verifying a change.
+Sonnet 5.6 as coder: leave effort at its default `medium`, the level the vendor says to start at, coding included. When `medium` proved not enough for a card, `high` is the next step. Do not pin `low` for the code stage: at `low` Sonnet 5.6 checks its work less.
 
 - OpenCode and Pi model ids are provider-qualified. The bundled pipelines carry
   no `[models] provider`, so a bare `glm-5.2` would pass through unresolved;
@@ -182,8 +182,8 @@ Sonnet 5.5 as coder: leave effort at its default `high`, the vendor's level for 
   shipped `[agents]` default of `Planned` and `Async`, so it needs no
   `--stage-agent` flag.
 - Effort is TOML-only: no dialog and no compose-endpoint field carries it. Both
-  the `high` effort for an OpenCode/Pi spec or plan and the Sonnet 5.5 coder's
-  default `high` are recorded in the report (an operator can pin effort in a
+  the `high` effort for an OpenCode/Pi spec or plan and the Sonnet 5.6 coder's
+  default `medium` are recorded in the report (an operator can pin effort in a
   user pipeline's `[effort]` table); neither is passed as a binding.
 
 ## Step 4 — stage toggles (independent of tier)
@@ -308,8 +308,8 @@ first route plus that tripwire beats an expensive route taken just in case.
 - The routed pipeline type and every stage toggle.
 - The per-step bindings: agent and model for each delegable stage id, marked
   `default` (Step 3 table), `operator` (an explicit ask) or `inherit`, plus
-  every effort note (OpenCode/Pi spec and plan at `high`; a Sonnet 5.5 coder left
-  at its default `high`), since effort is TOML-only and can't be passed as a
+  every effort note (OpenCode/Pi spec and plan at `high`; a Sonnet 5.6 coder left
+  at its default `medium`), since effort is TOML-only and can't be passed as a
   binding.
 - The Routing line, verbatim.
 - Each axis scored 1 for lack of signal, and any contradiction between an

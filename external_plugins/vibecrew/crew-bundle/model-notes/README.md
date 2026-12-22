@@ -16,9 +16,9 @@ case-insensitively. `ModelFamily` in CrewLaunch owns the table.
 
 | File | Token | Tuned for |
 |---|---|---|
-| `claude-opus.md` | `opus` | `claude-opus-5-5` |
+| `claude-opus.md` | `opus` | `claude-opus-5-6` |
 | `claude-fable.md` | `fable` | `claude-fable-5-2` |
-| `claude-sonnet.md` | `sonnet` | `claude-sonnet-5-5` |
+| `claude-sonnet.md` | `sonnet` | `claude-sonnet-5-6` |
 | `gpt-astra.md` | `astra` | `gpt-6.3-astra` |
 | `gpt-sol.md` | `sol` | `gpt-6.2-sol` |
 | `gpt-terra.md` | `terra` | `gpt-5.6-terra` |
@@ -30,6 +30,15 @@ Any other model gets the base prompt and no overlay.
 Each check is recorded under its date, newest first, against each vendor's own
 model and prompting pages. Each overlay's `sources` lists the prompting guide it
 was retuned against.
+
+### 2026-12-22
+
+| Model (card name) | Model id | Offered | Result | Pages checked | Checked | Action |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.6 | `claude-opus-5-6` | Yes: prompting guide, migration guide and effort section live | Offered and documented | [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6), [migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide), [effort](https://platform.claude.com/docs/en/build-with-claude/effort), [Claude Code model config](https://code.claude.com/docs/en/model-config) | 2026-12-22 | `claude-opus.md` retuned to `claude-opus-5-6`. Added: the plan-first progress line, the slow-commands text (its system prompt form) and, for unattended roles, the check-ins text. Anthropic reports that the check-ins text makes the model less likely to follow some system prompt instructions and more likely to disrupt another agent's work, so our version says that agent-file constraints and pipeline gates still hold. The brevity line is softer, because 5.6 already writes more concisely. Left out on purpose: the research text (not recommended for coding), the full-detail text (longer and more expensive), and the word-limit, calculation and list lines (no such behavior seen here). Opus 5.6 needs 30-day data retention; an organization under zero data retention stays on `claude-opus-5-5`. |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | Yes: prompting guide, migration guide and effort section live | Offered and documented | [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6), [migration guide](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide), [effort](https://platform.claude.com/docs/en/build-with-claude/effort) | 2026-12-22 | `claude-sonnet.md` retuned to `claude-sonnet-5-6`. Added: plan-first progress, complete final reports, choose-and-continue on unclear details, smallest change, and a limit on repeated searches. The task-text advice to remove wording that discourages tool use is gone, because 5.6 already makes many calls. Its default effort is `medium` (5.5: `high`) and the guide starts coding there too, so the app's effort table and `classify-task` moved to `medium`. |
+
+Claude Code resolves `opus` and `sonnet` to these models from v2.1.354; the app's pinned CLI is 2.1.355. The guides say to add a line only where the behavior shows up, and that Claude Code itself does not need them; the lines above are the ones that fit unattended pipeline work.
 
 ### 2026-12-19
 
@@ -55,7 +64,8 @@ Follow-ups, out of scope for these checks:
 - `gpt-sol.md` is tuned for `gpt-6.2-sol` and cites the unversioned latest-model guide, which on 2026-12-19 covered GPT-6.3 Astra and named no Sol model. Re-check the Sol line on OpenAI's current pages and retune or re-source `gpt-sol.md` (found 2026-12-19).
 - GPT-6.3 Astra adds persistent reasoning, which is used with no reasoning effort set. The Astra effort row (low, reviewer high) is unchanged; supporting persistent mode is a separate card (found 2026-12-19).
 - `gpt-terra.md` is tuned for `gpt-5.6-terra`, but `gpt-6.1-terra` exists. Its guide is <https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra>.
-- No vendor guide contradicted a shared `## Task text` bullet, so the five shared bullets are unchanged (2026-11-30 and 2026-12-19).
+- No vendor guide contradicted a shared `## Task text` bullet, so the five shared bullets are unchanged (2026-11-30, 2026-12-19 and 2026-12-22).
+- Claude Haiku 5.5 accepts effort levels, but the app still treats every Haiku as having none (true of Haiku 4.5 only) (found 2026-12-22).
 
 ## File contract (the Swift parser depends on it)
 
