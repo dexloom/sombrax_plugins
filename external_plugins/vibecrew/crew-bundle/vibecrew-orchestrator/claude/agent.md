@@ -522,7 +522,7 @@ Channel:
 
 - **Headed host agent, first nudge:** the inter-agent protocol, with the
   fetched text:
-  `curl -s "$VIBECREW_URL/api/host-messages" -H 'Content-Type: application/json' -d "$(nudge-text <run_id> | jq '{target_kind:"<assistant|orchestrator|auditor>", text:.text, await_reply_seconds:60}')"`.
+  `curl -s "$VIBECREW_URL/api/host-messages" -H "Authorization: Bearer $VIBECREW_API_TOKEN" -H 'Content-Type: application/json' -d "$(nudge-text <run_id> | jq '{target_kind:"<assistant|orchestrator|auditor>", text:.text, await_reply_seconds:60}')"`.
 - **Headed host agent, second nudge:** if the next tick's digest shows no
   change for that run, paste it: `send-input <run_id> --nudge` (the protocol
   hop can fail silently; the paste is the mechanical fallback).

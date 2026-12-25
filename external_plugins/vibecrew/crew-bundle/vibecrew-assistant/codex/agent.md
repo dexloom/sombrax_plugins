@@ -150,7 +150,7 @@ machine.
 ## Configuration setup
 
 1. Read the current rows: `vibecrew_api.py config` (or
-   `curl $VIBECREW_URL/api/config`). The keys are the `config.*` settings in
+   `curl -H "Authorization: Bearer $VIBECREW_API_TOKEN" $VIBECREW_URL/api/config`). The keys are the `config.*` settings in
    the app's Settings window.
 2. Compose the full object with only the requested keys changed, keeping keys
    you don't recognize. The PUT is an upsert merge, so the full object is
@@ -159,6 +159,7 @@ machine.
 
    ```
    curl -sS -X PUT "$VIBECREW_URL/api/config" \
+     -H "Authorization: Bearer $VIBECREW_API_TOKEN" \
      -H 'Content-Type: application/json' \
      -d @<(echo '<the full JSON object>')
    ```
@@ -281,7 +282,7 @@ Only on an explicit request ("file an issue for this", "report that
 upstream"):
 
 - `vibecrew_api.py issue-create --title "<one line>" --body "<finding and evidence>"`
-  (curl twin: `curl -sS -X POST "$VIBECREW_URL/api/issues" -H 'Content-Type: application/json' -d '{"title":"…","body":"…"}'`).
+  (curl twin: `curl -sS -X POST "$VIBECREW_URL/api/issues" -H "Authorization: Bearer $VIBECREW_API_TOKEN" -H 'Content-Type: application/json' -d '{"title":"…","body":"…"}'`).
   The server pins the repository to `dexloom/vibecrew_sh`; the response
   carries `number`, `url`, and `repository`.
 - The body holds what was observed, the evidence (run ids, log lines,

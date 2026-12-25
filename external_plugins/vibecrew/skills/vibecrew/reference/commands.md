@@ -344,7 +344,7 @@ artifact-only dirty check below. Stop its run and kill its tmux in step 4.
 4. Tear down, in this order:
    ```
    python3 ${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py stop <run_id>              # stop a still-running run on a done-card ws
-   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py workspace-delete <workspace_id>   # or: curl -X DELETE "$URL/api/workspaces/<id>"
+   python3 ${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py workspace-delete <workspace_id>   # or: curl -X DELETE -H "Authorization: Bearer $VIBECREW_API_TOKEN" "$URL/api/workspaces/<id>"
    tmux kill-session -t "vc-<lowercased-session_uuid>"     # done cards only; preserve attached + non-done
    ```
    Then re-run `workspaces` and `tmux ls` to confirm that only non-done and
@@ -427,18 +427,22 @@ is the precondition check.
 If `python3` isn't usable, the same board calls work through `curl`. Resolve
 the base URL the way the client does (simplest: `~/.vibecrew/port`, or
 `$VIBECREW_URL` when it is exported) and unwrap `{success, data, message}` by
-hand:
+hand. Every `/api/*` call carries the token header shown below: VibeCrew exports
+`VIBECREW_API_TOKEN` to the agents it launches when the operator set a token,
+and the empty header is ignored when they did not. A 401 means a token is set
+and yours is missing or old.
 
 ```sh
 # base URL (or use $VIBECREW_URL if already exported)
 URL="http://127.0.0.1:$(cat ~/.vibecrew/port 2>/dev/null || echo 48620)"
 
 # a worked GET — list projects
-curl -s "$URL/api/projects" | python3 -c \
+curl -s -H "Authorization: Bearer $VIBECREW_API_TOKEN" "$URL/api/projects" | python3 -c \
   'import json,sys; e=json.load(sys.stdin); print(json.dumps(e["data"], indent=2)) if e["success"] else sys.exit(e.get("message"))'
 
 # a worked POST — respond to an approval (nested ApprovalOutcome body)
 curl -s -X POST "$URL/api/approvals/<approval_id>/respond" \
+  -H "Authorization: Bearer $VIBECREW_API_TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"execution_process_id":"<run_id>","status":{"status":"approved"}}'
 ```

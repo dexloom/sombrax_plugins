@@ -82,7 +82,7 @@ Board operations use the bundled client,
 `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py <subcommand> …` (the
 recipes are in `${CLAUDE_PLUGIN_ROOT}/skills/vibecrew/SKILL.md` and its
 `reference/commands.md`). If `python3` isn't usable, the same calls work via
-`curl -s -H 'Content-Type: application/json' "$VIBECREW_URL/api/…"`, unwrapping
+`curl -s -H "Authorization: Bearer $VIBECREW_API_TOKEN" -H 'Content-Type: application/json' "$VIBECREW_URL/api/…"`, unwrapping
 `{success,data,message}` by hand; the command reference's curl-fallback section
 has the recipe.
 

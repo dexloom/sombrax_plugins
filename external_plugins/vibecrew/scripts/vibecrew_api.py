@@ -15,6 +15,10 @@ Base-URL resolution order (first hit wins):
   3. ~/.vibecrew/port           — a plain integer written by CrewRuntime.
   4. http://127.0.0.1:48620     — CrewRuntime.defaultPort.
 
+Token: when the operator set one, the server wants it on every /api/* request.
+VibeCrew exports $VIBECREW_API_TOKEN to the agents it launches; export the same
+variable for anything started by hand. Unset is fine when no token is set.
+
 Every subcommand probes `GET /health` (the leaf path, NOT /api/health) first.
 On a failed/non-200 probe: exit 3, "VibeCrew is not running — launch the app"
 on stderr. That is the "backend down" contract every skill/agent keys off.
@@ -133,6 +137,9 @@ def request(base, method, path, body=None, query=None, timeout=120):
             url = f"{url}?{qs}"
 
     headers = {}
+    token = os.environ.get("VIBECREW_API_TOKEN", "").strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     data = None
     if body is not None:
         data = json.dumps(body).encode("utf-8")
