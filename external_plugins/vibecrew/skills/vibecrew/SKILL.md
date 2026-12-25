@@ -69,6 +69,8 @@ re-resolving ids you were handed.
 | know why a launch failed, or check the machine | `doctor --text --failing` | Diagnose the machine |
 | see the board or one card | `cards`, `card` | Look at the board |
 | read a reference-form stage's text | `stages <card_id> --text` | Look at the board |
+| list plan sessions (the Charts tab) | `plan-sessions` | Look at the board |
+| save or print a plan session's plan | `plan-export <session_id> [--out <path>]` (the `plan-export` skill) | Look at the board |
 | file or edit a card | `card-create`, `card-update` | Create or groom a card |
 | inspect a pipeline or compose a card's block | `pipelines`, `pipeline`, `pipeline-compose` | Pipelines |
 | link cards into lanes | `card-relate`, `card-relationships`, `card-unrelate` | Lanes |

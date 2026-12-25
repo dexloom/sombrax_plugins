@@ -18,7 +18,7 @@
 # Run it whenever agents/orchestrator.md, agents/assistant.md,
 # agents/decider.md, agents/auditor.md, agents/pm.md, or the
 # agents-opencode/ / agents-codex/ twins change — or whenever the
-# product-manager / classify-task SKILLs change (their standalone copies
+# product-manager / classify-task / plan-export SKILLs change (their standalone copies
 # ride along) — then bump the changed entry's `version` in
 # crew-bundle/manifest.json
 # so installed copies show "Update available" after the app syncs.
@@ -109,6 +109,17 @@ for SKILL in product-manager classify-task; do
       -e 's|vibecrew:answer-questions|answer-questions|g' \
       "${BUNDLE}/${SKILL}/${CLI}/SKILL.md"
   done
+done
+
+# plan-export is the third Product Skill. Same two rewrites as above, and it
+# ships for codex too: the Product agent can run headed on Codex, and
+# ~/.codex/skills/<id>/ is a native codex surface.
+for CLI in claude opencode codex; do
+  mkdir -p "${BUNDLE}/plan-export/${CLI}"
+  cp "skills/plan-export/SKILL.md" "${BUNDLE}/plan-export/${CLI}/SKILL.md"
+  /usr/bin/sed -i '' \
+    -e 's|\${CLAUDE_PLUGIN_ROOT}/scripts/vibecrew_api.py|~/.vibecrew/plugins/external_plugins/vibecrew/scripts/vibecrew_api.py|g' \
+    "${BUNDLE}/plan-export/${CLI}/SKILL.md"
 done
 
 # disk-cleanup ships verbatim (no plugin-root references to rewrite) and for

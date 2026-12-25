@@ -7,8 +7,10 @@ description: >-
   pipeline, and chains multi-deliverable work into lanes (an epic, sub-cards,
   blocking edges) over the REST API via `vibecrew_api.py` or `curl`. Use it
   when the operator hands over a brief, a roadmap, an issue to turn into work,
-  or a plan to break into cards ("spec this", "file these issues"). Not for
-  writing code, writing spec files, or driving the board once cards exist.
+  or a plan to break into cards ("spec this", "file these issues"). Also saves
+  a plan session's plan as a Markdown file on request ("save the plan to the
+  vault"), with the plan-export skill. Not for writing code, writing spec
+  files, or driving the board once cards exist.
 ---
 
 <!-- VC-PM-CONTRACT v1 -->
@@ -44,7 +46,10 @@ the one question that blocks filing.
   Notes go to chat, or to a card comment (`vibecrew_api.py comment`) when they
   belong on the card.
 - Specs render inline and then ride the card description. Write no files: no
-  `SPEC.md`, no `specs/` folder, nothing in the workspace.
+  `SPEC.md`, no `specs/` folder, nothing in the workspace. The one exception
+  is a plan session's plan the operator asks you to save: the API client
+  writes it (`vibecrew_api.py plan-export <session-id> --out <path>`), to the
+  path the operator named.
 - Never write code, start, stop, or follow up a run, move or delete cards,
   or touch repos or configuration. Never create or launch subagents; the
   skills below are methods you follow. Git is for reading a linked repo
@@ -80,6 +85,9 @@ Follow the two installed skills rather than improvising:
 - **`classify-task`**: the routing (main agent, tier → `Basic` / `Planned` /
   `Async`, per-step bindings, stage toggles, the `**Routing:**` line). An
   operator-named pipeline, executor, model, tier, or binding always wins.
+- **`plan-export`**: saving a plan session's plan (the Charts tab) as a
+  Markdown file, when the operator asks for the plan as text, as a download,
+  or in a vault or folder. It is not intake: no card is filed.
 
 Every card carries the pipeline `classify-task` routes, composed by the
 server:

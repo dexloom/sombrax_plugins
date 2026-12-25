@@ -117,7 +117,7 @@
       "id": "vibecrew-pm",
       "name": "VibeCrew Product",
       "kind": "agent",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "description": "The intake PM: turns tasks, GitHub links, and plan links into routed, chained cards over the REST API. Runs the Product Skills (product-manager, classify-task) as its method — spec inline, classify, pipeline composed by the server, card filed — and arranges multi-deliverable work as lanes (parent epic + sub-cards + blocking edges). Writes cards and pipeline blocks, never code; never launches anything. Not host-ticked: every turn is the operator's. Carries NO model pin — the launcher's per-agent model pick (or the CLI default) governs.",
       "targets": [
         "claude",
@@ -158,6 +158,18 @@
       "targets": [
         "claude",
         "opencode"
+      ]
+    },
+    {
+      "id": "plan-export",
+      "name": "Plan Export",
+      "kind": "skill",
+      "version": "1.0.0",
+      "description": "The Product agent's method for getting a plan session's plan out of VibeCrew: find the session, then save its plan (any version, any state, optionally with the consensus record) as a Markdown file through the bundled API client's `plan-export` command. Nothing is promoted to a card. Installs a SKILL.md the agent can invoke.",
+      "targets": [
+        "claude",
+        "opencode",
+        "codex"
       ]
     },
     {

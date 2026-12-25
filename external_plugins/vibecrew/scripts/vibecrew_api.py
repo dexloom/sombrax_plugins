@@ -123,8 +123,11 @@ def build_path(*segments):
     return "/" + "/".join(quoted)
 
 
-def request(base, method, path, body=None, query=None, timeout=120):
+def request(base, method, path, body=None, query=None, timeout=120, with_headers=False):
     """Perform one HTTP request and return (status_code, raw_bytes).
+
+    with_headers=True returns (status_code, raw_bytes, headers) instead — for
+    the one route that answers with a file rather than an envelope.
 
     body=None sends NO request body (no Content-Type) — use only for GETs and
     for POSTs the server does not decode (stop). Every POST/PATCH whose route
@@ -149,10 +152,14 @@ def request(base, method, path, body=None, query=None, timeout=120):
 
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if with_headers:
+                return resp.getcode(), resp.read(), resp.headers
             return resp.getcode(), resp.read()
     except urllib.error.HTTPError as e:
         # The server envelopes error statuses too, and `rebase` returns a
         # data-bearing 409 with success:true — always read the body.
+        if with_headers:
+            return e.code, e.read(), e.headers
         return e.code, e.read()
     except urllib.error.URLError as e:
         print(f"request failed: {e}", file=sys.stderr)
@@ -188,6 +195,43 @@ def call(base, method, path, body=None, query=None):
     probe_health(base)
     status, raw = request(base, method, path, body=body, query=query)
     unwrap(raw)
+
+
+def plan_export(base, session_id, version=None, record=False, out=None):
+    """GET /api/plan-sessions/:id/export — the plan as Markdown TEXT.
+
+    The one route that does not answer with an envelope on success. Without
+    --out the markdown goes to stdout. With --out it is written to that file,
+    or — when --out is a folder — to the server's suggested filename inside
+    it, and a small JSON receipt is printed instead. Errors are enveloped.
+    """
+    probe_health(base)
+    query = {"version": version, "record": "1" if record else None}
+    status, raw, headers = request(
+        base, "GET", build_path("api", "plan-sessions", session_id, "export"),
+        query=query, with_headers=True)
+    if status != 200:
+        unwrap(raw)
+        return
+    text = raw.decode("utf-8")
+    if not out:
+        sys.stdout.write(text)
+        sys.exit(0)
+    name = "plan.md"
+    match = re.search(r"filename\*=UTF-8''([^;]+)", headers.get("Content-Disposition") or "")
+    if match:
+        name = Path(urllib.parse.unquote(match.group(1))).name or name
+    target = Path(out).expanduser()
+    if target.is_dir() or str(out).endswith("/"):
+        target = target / name
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    except OSError as e:
+        print(f"could not write {target}: {e}", file=sys.stderr)
+        sys.exit(1)
+    print(json.dumps({"path": str(target), "bytes": len(raw)}, indent=2))
+    sys.exit(0)
 
 
 def fetch_nudge_text(base, run_id):
@@ -771,6 +815,27 @@ def build_parser():
 
     p = sub.add_parser("card", help="GET /api/cards/:id")
     p.add_argument("card_id")
+
+    sub.add_parser(
+        "plan-sessions",
+        help="GET /api/plan-sessions — every plan-consensus session (the Charts "
+             "tab's list), newest first: id, title, state, round.",
+    )
+    p = sub.add_parser("plan-session", help="GET /api/plan-sessions/:id — one session, folded.")
+    p.add_argument("session_id")
+    p = sub.add_parser(
+        "plan-export",
+        help="GET /api/plan-sessions/:id/export — the session's plan as Markdown. "
+             "Prints it, or writes it with --out. Works in any session state; "
+             "nothing is promoted.",
+    )
+    p.add_argument("session_id")
+    p.add_argument("--version", type=int, help="a plan version (default: the latest)")
+    p.add_argument("--record", action="store_true",
+                   help="append the consensus record: seats, findings and how each "
+                        "was settled, decision table")
+    p.add_argument("--out", help="a file path, or a folder (the server names the file "
+                                 "<title>-plan-v<N>.md). Parent folders are created.")
 
     p = sub.add_parser(
         "stages",
@@ -1450,6 +1515,16 @@ def main(argv=None):
 
     if cmd == "stages":
         card_stages(base, args.card_id, stage_id=args.stage, as_text=args.text)
+        return
+
+    if cmd == "plan-sessions":
+        call(base, "GET", "/api/plan-sessions")
+        return
+    if cmd == "plan-session":
+        call(base, "GET", build_path("api", "plan-sessions", args.session_id))
+        return
+    if cmd == "plan-export":
+        plan_export(base, args.session_id, version=args.version, record=args.record, out=args.out)
         return
 
     if cmd == "card-create":
